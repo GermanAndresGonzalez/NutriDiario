@@ -1,3 +1,4 @@
 <Solution>
-  <Project Path="NutriDiario/NutriDiario.csproj" />
+  <Project Path="Dominio/Dominio.csproj" Id="1624c92c-22e8-4013-a615-cb85bebce48a" />
+  <Project Path="NutriDiario/NutriDiario.csproj" Id="1489b743-3ebf-4ae2-8f68-15f1ce568f2d" />
 </Solution>

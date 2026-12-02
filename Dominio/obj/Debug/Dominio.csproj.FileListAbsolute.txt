@@ -1,0 +1,6 @@
+D:\UTN-Tecnicatura\2026\Hackathon2026\Repositorios\NutriDiario\Dominio\bin\Debug\Dominio.dll
+D:\UTN-Tecnicatura\2026\Hackathon2026\Repositorios\NutriDiario\Dominio\bin\Debug\Dominio.pdb
+D:\UTN-Tecnicatura\2026\Hackathon2026\Repositorios\NutriDiario\Dominio\obj\Debug\Dominio.csproj.AssemblyReference.cache
+D:\UTN-Tecnicatura\2026\Hackathon2026\Repositorios\NutriDiario\Dominio\obj\Debug\Dominio.csproj.CoreCompileInputs.cache
+D:\UTN-Tecnicatura\2026\Hackathon2026\Repositorios\NutriDiario\Dominio\obj\Debug\Dominio.dll
+D:\UTN-Tecnicatura\2026\Hackathon2026\Repositorios\NutriDiario\Dominio\obj\Debug\Dominio.pdb

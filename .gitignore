@@ -424,3 +424,12 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# NutriDiario
+connectionStrings.config
+*.pubxml
+*.pubxml.user
+App_Data/*.mdf
+App_Data/*.ldf
+*.bak
+.env

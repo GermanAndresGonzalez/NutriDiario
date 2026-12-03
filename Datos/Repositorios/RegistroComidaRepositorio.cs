@@ -292,6 +292,47 @@ namespace NutriDiario.Datos.Repositorios
             return registros;
         }
 
+        /// <summary>
+        /// Lista las cabeceras de los registros de un rango de fechas con sus items
+        /// cargados, de la mas reciente a la mas antigua. Se usa para evaluar
+        /// restricciones que necesitan los items de la semana.
+        /// </summary>
+        /// <param name="usuarioId">Dispositivo duenio de los registros.</param>
+        /// <param name="desde">Primer dia del rango.</param>
+        /// <param name="hasta">Ultimo dia del rango.</param>
+        /// <returns>Lista de registros con sus items (puede estar vacia).</returns>
+        public IList<RegistroComida> ListarPorRangoConItems(Guid usuarioId, DateTime desde, DateTime hasta)
+        {
+            List<RegistroComida> registros = new List<RegistroComida>();
+
+            using (SqlConnection conexion = Conexion.Crear())
+            {
+                conexion.Open();
+
+                using (SqlCommand comando = new SqlCommand(
+                    "SELECT " + ColumnasRegistro + " FROM dbo.RegistroComida AS r " +
+                    "WHERE r.UsuarioId = @UsuarioId AND r.Inicio >= @Desde AND r.Inicio < DATEADD(DAY, 1, @Hasta) " +
+                    "ORDER BY r.Inicio DESC", conexion))
+                {
+                    LectorHelper.AgregarParametro(comando, "@UsuarioId", SqlDbType.UniqueIdentifier, usuarioId);
+                    LectorHelper.AgregarParametro(comando, "@Desde", SqlDbType.Date, desde.Date);
+                    LectorHelper.AgregarParametro(comando, "@Hasta", SqlDbType.Date, hasta.Date);
+
+                    using (SqlDataReader lector = comando.ExecuteReader())
+                    {
+                        while (lector.Read())
+                        {
+                            registros.Add(MapearRegistro(lector));
+                        }
+                    }
+                }
+
+                CargarItemsDeRango(conexion, registros, usuarioId, desde, hasta);
+            }
+
+            return registros;
+        }
+
         /* ------------------------------------------------------------------
            Hijas
            ------------------------------------------------------------------ */
@@ -346,6 +387,50 @@ namespace NutriDiario.Datos.Repositorios
                     while (lector.Read())
                     {
                         registro.Items.Add(MapearItem(lector));
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Carga los items de un conjunto de registros en una sola consulta.
+        /// </summary>
+        private static void CargarItemsDeRango(SqlConnection conexion, IList<RegistroComida> registros, Guid usuarioId, DateTime desde, DateTime hasta)
+        {
+            if (registros == null || registros.Count == 0)
+            {
+                return;
+            }
+
+            Dictionary<int, RegistroComida> porId = new Dictionary<int, RegistroComida>();
+
+            foreach (RegistroComida registro in registros)
+            {
+                porId.Add(registro.Id, registro);
+            }
+
+            using (SqlCommand comando = new SqlCommand(
+                "SELECT i.Id, i.FechaCreacion, i.RegistroComidaId, i.Nombre, i.AlimentoId, i.Grupo, i.Preparacion, " +
+                "i.Cantidad, i.Unidad FROM dbo.ItemIngerido AS i " +
+                "INNER JOIN dbo.RegistroComida AS r ON r.Id = i.RegistroComidaId " +
+                "WHERE r.UsuarioId = @UsuarioId AND r.Inicio >= @Desde AND r.Inicio < DATEADD(DAY, 1, @Hasta) " +
+                "ORDER BY i.RegistroComidaId, i.Id", conexion))
+            {
+                LectorHelper.AgregarParametro(comando, "@UsuarioId", SqlDbType.UniqueIdentifier, usuarioId);
+                LectorHelper.AgregarParametro(comando, "@Desde", SqlDbType.Date, desde.Date);
+                LectorHelper.AgregarParametro(comando, "@Hasta", SqlDbType.Date, hasta.Date);
+
+                using (SqlDataReader lector = comando.ExecuteReader())
+                {
+                    while (lector.Read())
+                    {
+                        ItemIngerido item = MapearItem(lector);
+                        RegistroComida registro;
+
+                        if (porId.TryGetValue(item.RegistroComidaId, out registro))
+                        {
+                            registro.Items.Add(item);
+                        }
                     }
                 }
             }

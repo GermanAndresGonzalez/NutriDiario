@@ -143,6 +143,12 @@ namespace NutriDiario
             registro.TipoComida = (TipoComida)int.Parse(ddlTipoComida.SelectedValue, CultureInfo.InvariantCulture);
             registro.Inicio = fecha.Date.Add(horaInicio);
             registro.Fin = tieneFin ? (DateTime?)fecha.Date.Add(horaFin) : null;
+
+            // Si la hora de fin es menor que la de inicio, la comida termino al dia siguiente (por ejemplo 23:30 a 00:15).
+            if (registro.Fin.HasValue && registro.Fin.Value < registro.Inicio)
+            {
+                registro.Fin = registro.Fin.Value.AddDays(1);
+            }
             registro.Porciones = porciones;
             registro.Comentarios = txtComentarios.Text.Trim();
 

@@ -495,6 +495,9 @@
                     return;
                 }
 
+                // Si el nombre cambio, el alimento elegido antes ya no vale.
+                restricciones[indice].alimentoId = null;
+
                 var opcionesLista = lista.getElementsByTagName('option');
 
                 for (var i = 0; i < opcionesLista.length; i++) {

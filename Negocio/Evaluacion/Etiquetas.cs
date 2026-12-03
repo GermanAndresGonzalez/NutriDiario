@@ -35,6 +35,10 @@ namespace NutriDiario.Negocio.Evaluacion
                     return "Lácteos";
                 case GrupoAlimentario.Dulce:
                     return "Dulces";
+                case GrupoAlimentario.Bebida:
+                    return "Bebidas";
+                case GrupoAlimentario.BebidaAlcoholica:
+                    return "Bebidas alcohólicas";
                 default:
                     return "Otros";
             }

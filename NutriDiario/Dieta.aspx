@@ -504,6 +504,30 @@
 
             /* -------------------- Restricciones -------------------- */
 
+            // Grupos de restricciones desplegados (por grupo alimentario). Arrancan cerrados.
+            var gruposRestriccionAbiertos = {};
+
+            // Grupo alimentario en el que se muestra una restriccion: el grupo de la
+            // restriccion o, si eligio un alimento, el grupo de ese alimento.
+            // 0 = sin grupo (horarios, preparaciones sin grupo, etc.).
+            function grupoDeRestriccion(x) {
+                var grupo = parseInt(x.grupo, 10) || 0;
+
+                if (grupo) {
+                    return grupo;
+                }
+
+                if (x.alimentoId && x.alimentoGrupo) {
+                    return parseInt(x.alimentoGrupo, 10) || 0;
+                }
+
+                return 0;
+            }
+
+            function nombreGrupoRestriccion(grupo) {
+                return grupo ? nombreGrupoAlimentario(grupo) : 'Sin grupo alimentario';
+            }
+
             function renderRestricciones() {
                 var contenedor = document.getElementById('listaRestricciones');
 
@@ -513,46 +537,129 @@
                 }
 
                 var html = '';
+                var orden = [];
 
-                for (var i = 0; i < restricciones.length; i++) {
-                    var x = restricciones[i];
-                    var tipo = Number(x.tipo);
-                    html += '<div class="fila-editor">';
-                    html += '<div class="d-flex justify-content-between mb-2"><span class="etiqueta-seccion">Restricción ' + (i + 1) + '</span>';
-                    html += '<button type="button" class="btn btn-sm btn-link text-danger p-0" data-quitar-restriccion="' + i + '"><i class="bi bi-trash"></i></button></div>';
-                    html += '<div class="row g-2">';
-                    html += '<div class="col-12 col-md-4"><label class="form-label">Tipo</label><select class="form-select" data-restriccion="' + i + '" data-campo="tipo">' + opciones(ndDatos.tiposRestriccion, tipo) + '</select></div>';
-                    html += '<div class="col-12 col-md-8"><label class="form-label">Descripción</label><input type="text" class="form-control" maxlength="250" data-restriccion="' + i + '" data-campo="descripcion" value="' + escapar(x.descripcion) + '" /></div>';
+                for (var o = 0; o < ndDatos.grupos.length; o++) {
+                    orden.push(parseInt(ndDatos.grupos[o].valor, 10));
+                }
 
-                    if (tipo === 1 || tipo === 2 || tipo === 5) {
-                        html += '<div class="col-12 col-md-6"><label class="form-label">Alimento</label><input type="text" class="form-control" list="sug-r' + i + '" data-restriccion="' + i + '" data-campo="alimentoNombre" value="' + escapar(x.alimentoNombre) + '" placeholder="Buscar en el catálogo" /><datalist id="sug-r' + i + '"></datalist></div>';
-                        html += '<div class="col-6 col-md-3"><label class="form-label">... o grupo</label><select class="form-select" data-restriccion="' + i + '" data-campo="grupo">' + opciones(ndDatos.grupos, x.grupo, 'Ninguno') + '</select></div>';
+                orden.push(0);
+
+                for (var g = 0; g < orden.length; g++) {
+                    var clave = orden[g];
+                    var indices = [];
+
+                    for (var k = 0; k < restricciones.length; k++) {
+                        if (grupoDeRestriccion(restricciones[k]) === clave) {
+                            indices.push(k);
+                        }
                     }
 
-                    if (tipo === 5) {
-                        html += '<div class="col-6 col-md-3"><label class="form-label">Máximo por semana</label><input type="number" class="form-control" min="1" data-restriccion="' + i + '" data-campo="maximoPorSemana" value="' + (x.maximoPorSemana || '') + '" /></div>';
+                    if (!indices.length) {
+                        continue;
                     }
 
-                    if (tipo === 3) {
-                        html += '<div class="col-12 col-md-4"><label class="form-label">Preparación no permitida</label><select class="form-select" data-restriccion="' + i + '" data-campo="preparacion">' + opciones(ndDatos.preparaciones, x.preparacion) + '</select></div>';
-                        html += '<div class="col-12 col-md-4"><label class="form-label">Grupo (opcional)</label><select class="form-select" data-restriccion="' + i + '" data-campo="grupo">' + opciones(ndDatos.grupos, x.grupo, 'Ninguno') + '</select></div>';
+                    var nombre = nombreGrupoRestriccion(clave);
+                    var abierto = !!gruposRestriccionAbiertos[clave];
+                    var resumen = [];
+
+                    for (var m = 0; m < indices.length; m++) {
+                        var xr = restricciones[indices[m]];
+                        resumen.push(xr.descripcion || xr.alimentoNombre || nombreTipoRestriccion(xr.tipo));
                     }
 
-                    if (tipo === 4) {
-                        html += '<div class="col-6 col-md-3"><label class="form-label">Desde</label><input type="time" class="form-control" data-restriccion="' + i + '" data-campo="horaDesde" value="' + escapar(x.horaDesde) + '" /></div>';
-                        html += '<div class="col-6 col-md-3"><label class="form-label">Hasta</label><input type="time" class="form-control" data-restriccion="' + i + '" data-campo="horaHasta" value="' + escapar(x.horaHasta) + '" /></div>';
+                    html += '<div class="grupo-reglas' + (abierto ? ' abierto' : '') + '">';
+                    html += '<button type="button" class="grupo-reglas-cabecera" data-alternar-grupo-restriccion="' + clave + '" aria-expanded="' + abierto + '">';
+                    html += '<i class="bi bi-chevron-right"></i>';
+                    html += '<strong>' + escapar(nombre) + '</strong>';
+                    html += '<span class="badge rounded-pill text-bg-secondary">' + indices.length + (indices.length === 1 ? ' restricción' : ' restricciones') + '</span>';
+                    html += '<span class="grupo-reglas-resumen texto-suave flex-grow-1">' + escapar(resumen.join(' · ')) + '</span>';
+                    html += '</button>';
+
+                    if (abierto) {
+                        html += '<div class="grupo-reglas-cuerpo">';
+
+                        for (var n = 0; n < indices.length; n++) {
+                            var i = indices[n];
+                            var x = restricciones[i];
+                            var tipo = Number(x.tipo);
+                            var etiqueta = 'Restricción ' + nombre + ' ' + (n + 1);
+                            html += '<div class="fila-editor">';
+                            html += '<div class="d-flex justify-content-between mb-2"><span class="etiqueta-seccion">' + escapar(etiqueta) + '</span>';
+                            html += '<button type="button" class="btn btn-sm btn-link text-danger p-0" title="Quitar restricción" data-quitar-restriccion="' + i + '"><i class="bi bi-trash"></i></button></div>';
+                            html += '<div class="row g-2">';
+                            html += '<div class="col-12 col-md-4"><label class="form-label">Tipo</label><select class="form-select" data-restriccion="' + i + '" data-campo="tipo">' + opciones(ndDatos.tiposRestriccion, tipo) + '</select></div>';
+                            html += '<div class="col-12 col-md-8"><label class="form-label">Descripción</label><input type="text" class="form-control" maxlength="250" data-restriccion="' + i + '" data-campo="descripcion" value="' + escapar(x.descripcion) + '" /></div>';
+
+                            if (tipo === 1 || tipo === 2 || tipo === 5) {
+                                html += '<div class="col-12 col-md-6"><label class="form-label">Alimento</label><input type="text" class="form-control" list="sug-r' + i + '" data-restriccion="' + i + '" data-campo="alimentoNombre" value="' + escapar(x.alimentoNombre) + '" placeholder="Buscar en el catálogo" /><datalist id="sug-r' + i + '"></datalist></div>';
+                                html += '<div class="col-6 col-md-3"><label class="form-label">... o grupo</label><select class="form-select" data-restriccion="' + i + '" data-campo="grupo">' + opciones(ndDatos.grupos, x.grupo, 'Ninguno') + '</select></div>';
+                            }
+
+                            if (tipo === 5) {
+                                html += '<div class="col-6 col-md-3"><label class="form-label">Máximo por semana</label><input type="number" class="form-control" min="1" data-restriccion="' + i + '" data-campo="maximoPorSemana" value="' + (x.maximoPorSemana || '') + '" /></div>';
+                            }
+
+                            if (tipo === 3) {
+                                html += '<div class="col-12 col-md-4"><label class="form-label">Preparación no permitida</label><select class="form-select" data-restriccion="' + i + '" data-campo="preparacion">' + opciones(ndDatos.preparaciones, x.preparacion) + '</select></div>';
+                                html += '<div class="col-12 col-md-4"><label class="form-label">Grupo (opcional)</label><select class="form-select" data-restriccion="' + i + '" data-campo="grupo">' + opciones(ndDatos.grupos, x.grupo, 'Ninguno') + '</select></div>';
+                            }
+
+                            if (tipo === 4) {
+                                html += '<div class="col-6 col-md-3"><label class="form-label">Desde</label><input type="time" class="form-control" data-restriccion="' + i + '" data-campo="horaDesde" value="' + escapar(x.horaDesde) + '" /></div>';
+                                html += '<div class="col-6 col-md-3"><label class="form-label">Hasta</label><input type="time" class="form-control" data-restriccion="' + i + '" data-campo="horaHasta" value="' + escapar(x.horaHasta) + '" /></div>';
+                            }
+
+                            html += '<div class="col-12 col-md-6"><label class="form-label">Aplica a la comida (opcional)</label><select class="form-select" data-restriccion="' + i + '" data-campo="tipoComida">' + opciones(ndDatos.tiposComida, x.tipoComida, 'Todas') + '</select></div>';
+                            html += '</div></div>';
+                        }
+
+                        if (clave) {
+                            html += '<button type="button" class="btn btn-sm btn-link p-0" data-agregar-restriccion="' + clave + '"><i class="bi bi-plus-lg me-1"></i>Agregar restricción de ' + escapar(nombre) + '</button>';
+                        }
+
+                        html += '</div>';
                     }
 
-                    html += '<div class="col-12 col-md-6"><label class="form-label">Aplica a la comida (opcional)</label><select class="form-select" data-restriccion="' + i + '" data-campo="tipoComida">' + opciones(ndDatos.tiposComida, x.tipoComida, 'Todas') + '</select></div>';
-
-                    html += '</div></div>';
+                    html += '</div>';
                 }
 
                 contenedor.innerHTML = html;
             }
 
+            function nombreTipoRestriccion(valor) {
+                for (var i = 0; i < ndDatos.tiposRestriccion.length; i++) {
+                    if (String(ndDatos.tiposRestriccion[i].valor) === String(valor)) {
+                        return ndDatos.tiposRestriccion[i].texto;
+                    }
+                }
+
+                return 'Restricción';
+            }
+
+            document.getElementById('listaRestricciones').addEventListener('click', function (e) {
+                var alternar = e.target.closest('[data-alternar-grupo-restriccion]');
+
+                if (alternar) {
+                    var clave = parseInt(alternar.getAttribute('data-alternar-grupo-restriccion'), 10) || 0;
+                    gruposRestriccionAbiertos[clave] = !gruposRestriccionAbiertos[clave];
+                    renderRestricciones();
+                    return;
+                }
+
+                var agregar = e.target.closest('[data-agregar-restriccion]');
+
+                if (agregar) {
+                    var grupoNuevo = parseInt(agregar.getAttribute('data-agregar-restriccion'), 10) || 0;
+                    restricciones.push({ tipo: 1, descripcion: '', alimentoId: null, alimentoNombre: '', alimentoGrupo: null, grupo: grupoNuevo, preparacion: 0, tipoComida: 0, horaDesde: '', horaHasta: '', maximoPorSemana: null });
+                    gruposRestriccionAbiertos[grupoNuevo] = true;
+                    renderRestricciones();
+                }
+            });
+
             document.getElementById('btnAgregarRestriccion').addEventListener('click', function () {
-                restricciones.push({ tipo: 1, descripcion: '', alimentoId: null, alimentoNombre: '', grupo: 0, preparacion: 0, tipoComida: 0, horaDesde: '', horaHasta: '', maximoPorSemana: null });
+                restricciones.push({ tipo: 1, descripcion: '', alimentoId: null, alimentoNombre: '', alimentoGrupo: null, grupo: 0, preparacion: 0, tipoComida: 0, horaDesde: '', horaHasta: '', maximoPorSemana: null });
+                gruposRestriccionAbiertos[0] = true;
                 renderRestricciones();
             });
 
@@ -594,6 +701,16 @@
                     actualizarRestriccion(t);
 
                     if (t.getAttribute('data-campo') === 'tipo') {
+                        renderRestricciones();
+                    }
+
+                    if (t.getAttribute('data-campo') === 'grupo') {
+                        var restriccionGrupo = restricciones[parseInt(t.getAttribute('data-restriccion'), 10)];
+
+                        if (restriccionGrupo) {
+                            gruposRestriccionAbiertos[grupoDeRestriccion(restriccionGrupo)] = true;
+                        }
+
                         renderRestricciones();
                     }
 
@@ -678,18 +795,18 @@
 
                 // Si el nombre cambio, el alimento elegido antes ya no vale.
                 restricciones[indice].alimentoId = null;
+                restricciones[indice].alimentoGrupo = null;
 
                 var opcionesLista = lista.getElementsByTagName('option');
 
                 for (var i = 0; i < opcionesLista.length; i++) {
                     if (opcionesLista[i].value.toLowerCase() === (t.value || '').toLowerCase()) {
                         restricciones[indice].alimentoId = parseInt(opcionesLista[i].getAttribute('data-id'), 10);
-                        var grupo = parseInt(opcionesLista[i].getAttribute('data-grupo'), 10);
-
-                        if (grupo) {
-                            restricciones[indice].grupo = grupo;
-                        }
-
+                        // El grupo del alimento solo se usa para ubicarla en pantalla; no se
+                        // copia al grupo de la restriccion, porque eso restringiria todo el grupo.
+                        restricciones[indice].alimentoGrupo = parseInt(opcionesLista[i].getAttribute('data-grupo'), 10) || null;
+                        gruposRestriccionAbiertos[grupoDeRestriccion(restricciones[indice])] = true;
+                        renderRestricciones();
                         return;
                     }
                 }

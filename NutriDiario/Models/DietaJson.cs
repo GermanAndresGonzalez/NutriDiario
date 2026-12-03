@@ -119,6 +119,12 @@ namespace NutriDiario.Modelos
         public string alimentoNombre { get; set; }
 
         /// <summary>
+        /// Grupo del alimento elegido (solo para agrupar en pantalla; no es la
+        /// restriccion por grupo).
+        /// </summary>
+        public int? alimentoGrupo { get; set; }
+
+        /// <summary>
         /// Grupo alimentario (0 = ninguno).
         /// </summary>
         public int? grupo { get; set; }

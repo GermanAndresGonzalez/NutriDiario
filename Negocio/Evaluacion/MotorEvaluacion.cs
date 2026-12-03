@@ -35,6 +35,8 @@ namespace NutriDiario.Negocio.Evaluacion
             GrupoAlimentario.Fruta,
             GrupoAlimentario.Lacteo,
             GrupoAlimentario.Dulce,
+            GrupoAlimentario.Bebida,
+            GrupoAlimentario.BebidaAlcoholica,
             GrupoAlimentario.Otro
         };
 

@@ -126,7 +126,7 @@ CREATE TABLE dbo.ReglaComposicion
     CONSTRAINT PK_ReglaComposicion PRIMARY KEY CLUSTERED (Id),
     CONSTRAINT FK_ReglaComposicion_Dieta FOREIGN KEY (DietaId) REFERENCES dbo.Dieta (Id) ON DELETE CASCADE,
     CONSTRAINT CK_ReglaComposicion_TipoComida CHECK (TipoComida IS NULL OR TipoComida IN (1, 2, 3, 4, 5)),
-    CONSTRAINT CK_ReglaComposicion_Grupo CHECK (Grupo IN (1, 2, 3, 4, 5, 6, 7, 8)),
+    CONSTRAINT CK_ReglaComposicion_Grupo CHECK (Grupo IN (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)),
     CONSTRAINT CK_ReglaComposicion_Modo CHECK (Modo IN (1, 2)),
     CONSTRAINT CK_ReglaComposicion_PorcentajeObjetivo CHECK (PorcentajeObjetivo BETWEEN 0 AND 100),
     CONSTRAINT CK_ReglaComposicion_ToleranciaPorcentual CHECK (ToleranciaPorcentual BETWEEN 0 AND 100)
@@ -144,7 +144,7 @@ CREATE TABLE dbo.Alimento
     Grupo          INT             NOT NULL,
     Clasificacion  INT             NOT NULL,
     CONSTRAINT PK_Alimento PRIMARY KEY CLUSTERED (Id),
-    CONSTRAINT CK_Alimento_Grupo CHECK (Grupo IN (1, 2, 3, 4, 5, 6, 7, 8)),
+    CONSTRAINT CK_Alimento_Grupo CHECK (Grupo IN (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)),
     CONSTRAINT CK_Alimento_Clasificacion CHECK (Clasificacion IN (0, 1, 2, 3))
 );
 GO
@@ -169,7 +169,7 @@ CREATE TABLE dbo.Restriccion
     CONSTRAINT FK_Restriccion_Dieta FOREIGN KEY (DietaId) REFERENCES dbo.Dieta (Id) ON DELETE CASCADE,
     CONSTRAINT FK_Restriccion_Alimento FOREIGN KEY (AlimentoId) REFERENCES dbo.Alimento (Id),
     CONSTRAINT CK_Restriccion_Tipo CHECK (Tipo IN (1, 2, 3, 4, 5)),
-    CONSTRAINT CK_Restriccion_Grupo CHECK (Grupo IS NULL OR Grupo IN (1, 2, 3, 4, 5, 6, 7, 8)),
+    CONSTRAINT CK_Restriccion_Grupo CHECK (Grupo IS NULL OR Grupo IN (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)),
     CONSTRAINT CK_Restriccion_Preparacion CHECK (Preparacion IS NULL OR Preparacion IN (1, 2, 3, 4, 5, 6)),
     CONSTRAINT CK_Restriccion_TipoComida CHECK (TipoComida IS NULL OR TipoComida IN (1, 2, 3, 4, 5))
 );
@@ -211,7 +211,7 @@ CREATE TABLE dbo.ItemIngerido
     CONSTRAINT PK_ItemIngerido PRIMARY KEY CLUSTERED (Id),
     CONSTRAINT FK_ItemIngerido_RegistroComida FOREIGN KEY (RegistroComidaId) REFERENCES dbo.RegistroComida (Id) ON DELETE CASCADE,
     CONSTRAINT FK_ItemIngerido_Alimento FOREIGN KEY (AlimentoId) REFERENCES dbo.Alimento (Id),
-    CONSTRAINT CK_ItemIngerido_Grupo CHECK (Grupo IN (1, 2, 3, 4, 5, 6, 7, 8)),
+    CONSTRAINT CK_ItemIngerido_Grupo CHECK (Grupo IN (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)),
     CONSTRAINT CK_ItemIngerido_Preparacion CHECK (Preparacion IN (1, 2, 3, 4, 5, 6)),
     CONSTRAINT CK_ItemIngerido_Unidad CHECK (Unidad IN (1, 2))
 );

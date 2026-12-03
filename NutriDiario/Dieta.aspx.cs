@@ -122,7 +122,7 @@ namespace NutriDiario
 
             hfProtocolos.Value = SerializarProtocolos(dieta);
             hfReglas.Value = SerializarReglas(dieta);
-            hfRestricciones.Value = SerializarRestricciones(dieta);
+            hfRestricciones.Value = SerializarRestricciones(dieta, UsuarioId);
 
             litDatosJs.Text = SerializarDatos();
         }
@@ -181,9 +181,18 @@ namespace NutriDiario
         /// <summary>
         /// Serializa las restricciones de la dieta para el JavaScript.
         /// </summary>
-        private static string SerializarRestricciones(Dieta dieta)
+        private static string SerializarRestricciones(Dieta dieta, Guid usuarioId)
         {
             List<RestriccionJson> lista = new List<RestriccionJson>();
+            Dictionary<int, Alimento> catalogo = new Dictionary<int, Alimento>();
+
+            foreach (Alimento alimento in Servicios.CrearDiario().ListarAlimentos(usuarioId))
+            {
+                if (alimento != null && !catalogo.ContainsKey(alimento.Id))
+                {
+                    catalogo.Add(alimento.Id, alimento);
+                }
+            }
 
             foreach (Restriccion restriccion in dieta.Restricciones)
             {
@@ -192,6 +201,14 @@ namespace NutriDiario
                 json.descripcion = restriccion.Descripcion;
                 json.alimentoId = restriccion.AlimentoId;
                 json.alimentoNombre = string.Empty;
+
+                Alimento elegido;
+
+                if (restriccion.AlimentoId.HasValue && catalogo.TryGetValue(restriccion.AlimentoId.Value, out elegido))
+                {
+                    json.alimentoNombre = elegido.Nombre;
+                    json.alimentoGrupo = (int)elegido.Grupo;
+                }
                 json.grupo = restriccion.Grupo.HasValue ? (int)restriccion.Grupo.Value : 0;
                 json.preparacion = restriccion.Preparacion.HasValue ? (int)restriccion.Preparacion.Value : 0;
                 json.tipoComida = restriccion.TipoComida.HasValue ? (int)restriccion.TipoComida.Value : 0;

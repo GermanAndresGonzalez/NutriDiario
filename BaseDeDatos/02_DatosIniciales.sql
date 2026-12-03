@@ -10,6 +10,7 @@
                     1 = VerduraVerde   2 = Proteina   3 = Almidon
                     4 = Grasa          5 = Fruta       6 = Lacteo
                     7 = Dulce          8 = Otro
+                    9 = Bebida        10 = BebidaAlcoholica
               - Codigos de Clasificacion (enumeracion ClasificacionAlimento):
                     0 = SinClasificar  1 = Recomendado
                     2 = Neutro         3 = NoDeseable
@@ -230,7 +231,6 @@ SELECT v.Nombre, v.Grupo, v.Clasificacion
 FROM (VALUES
         (N'Facturas', 7, 3),
         (N'Alfajor', 7, 3),
-        (N'Gaseosa', 7, 3),
         (N'Chocolate', 7, 3),
         (N'Helado', 7, 3),
         (N'Dulce de leche', 7, 3),
@@ -260,13 +260,26 @@ WHERE NOT EXISTS
 );
 GO
 
-/* Grupo 8 = Otro / Recomendado y Neutro */
+/* Grupo 9 = Bebida (sin alcohol) y Grupo 10 = BebidaAlcoholica */
 INSERT INTO dbo.Alimento (Nombre, Grupo, Clasificacion)
 SELECT v.Nombre, v.Grupo, v.Clasificacion
 FROM (VALUES
-        (N'Agua mineral', 8, 1),
-        (N'Cafe', 8, 2),
-        (N'Yerba mate', 8, 2)
+        (N'Agua mineral', 9, 1),
+        (N'Soda', 9, 1),
+        (N'Te', 9, 1),
+        (N'Cafe', 9, 2),
+        (N'Yerba mate', 9, 2),
+        (N'Jugo de naranja exprimido', 9, 2),
+        (N'Jugo en caja', 9, 3),
+        (N'Agua saborizada', 9, 3),
+        (N'Gaseosa', 9, 3),
+        (N'Bebida energizante', 9, 3),
+        (N'Cerveza', 10, 3),
+        (N'Vino tinto', 10, 3),
+        (N'Vino blanco', 10, 3),
+        (N'Sidra', 10, 3),
+        (N'Fernet', 10, 3),
+        (N'Whisky', 10, 3)
      ) AS v (Nombre, Grupo, Clasificacion)
 WHERE NOT EXISTS
 (

@@ -38,5 +38,13 @@ namespace NutriDiario.Dominio.Enumeraciones
         /// Cualquier otro grupo.
         /// </summary>
         Otro = 8,
+        /// <summary>
+        /// Bebidas sin alcohol (agua, infusiones, jugos, gaseosas).
+        /// </summary>
+        Bebida = 9,
+        /// <summary>
+        /// Bebidas alcoholicas.
+        /// </summary>
+        BebidaAlcoholica = 10,
     }
 }

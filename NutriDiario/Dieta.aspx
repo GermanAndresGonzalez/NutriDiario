@@ -107,6 +107,18 @@
 
             <div class="tab-pane fade" id="paneReglas" role="tabpanel">
                 <p class="small texto-suave">Porcentaje esperado de cada grupo alimentario en el plato.</p>
+                <style>
+                    .grupo-reglas { border: 1px solid var(--nd-outline-variant, #ccc); border-radius: 12px; margin-bottom: .6rem; overflow: hidden; }
+                    .grupo-reglas-cabecera { width: 100%; display: flex; align-items: center; gap: .5rem; padding: .6rem .75rem; background: var(--nd-surface-container-low, #f6f6f6); border: 0; text-align: left; }
+                    .grupo-reglas-cabecera .bi-chevron-right { transition: transform .15s; }
+                    .grupo-reglas.abierto .grupo-reglas-cabecera .bi-chevron-right { transform: rotate(90deg); }
+                    .grupo-reglas-resumen { font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                    .grupo-reglas-cuerpo { padding: .5rem .75rem .75rem; }
+                    .tabla-reglas { min-width: 640px; margin-bottom: .25rem; }
+                    .tabla-reglas th { font-size: .75rem; font-weight: 600; white-space: nowrap; }
+                    .tabla-reglas td { vertical-align: middle; }
+                    .tabla-reglas .col-numero { width: 90px; }
+                </style>
                 <div id="listaReglas"></div>
                 <button type="button" class="btn btn-outline-primary btn-sm" id="btnAgregarRegla"><i class="bi bi-plus-lg me-1"></i>Agregar regla</button>
                 <div class="fila-editor mt-3">
@@ -327,6 +339,19 @@
                 return orden;
             }
 
+            // Grupos de reglas desplegados (por tipo de comida). Arrancan cerrados.
+            var gruposAbiertos = {};
+
+            function nombreGrupoAlimentario(valor) {
+                for (var i = 0; i < ndDatos.grupos.length; i++) {
+                    if (String(ndDatos.grupos[i].valor) === String(valor)) {
+                        return ndDatos.grupos[i].texto;
+                    }
+                }
+
+                return '';
+            }
+
             function renderReglas() {
                 var contenedor = document.getElementById('listaReglas');
 
@@ -338,8 +363,9 @@
                 var html = '';
                 var orden = ordenTiposComida();
 
-                // Las reglas se muestran agrupadas por tipo de comida; "i" sigue siendo
-                // la posicion en el arreglo original para que la edicion funcione igual.
+                // Cada tipo de comida es un bloque desplegable; adentro, una fila por
+                // regla con todos sus campos en horizontal. "i" sigue siendo la
+                // posicion en el arreglo original para que la edicion funcione igual.
                 for (var g = 0; g < orden.length; g++) {
                     var tipo = orden[g];
                     var indices = [];
@@ -355,24 +381,43 @@
                     }
 
                     var nombre = nombreTipoComida(tipo);
-                    html += '<div class="mb-3">';
-                    html += '<div class="d-flex justify-content-between align-items-center mb-2"><h3 class="h6 mb-0">' + escapar(nombre) + ' <span class="texto-suave small">(' + indices.length + ')</span></h3>';
-                    html += '<button type="button" class="btn btn-sm btn-link p-0" data-agregar-regla="' + tipo + '"><i class="bi bi-plus-lg me-1"></i>Agregar a ' + escapar(nombre) + '</button></div>';
+                    var abierto = !!gruposAbiertos[tipo];
+                    var resumen = [];
 
-                    for (var n = 0; n < indices.length; n++) {
-                        var i = indices[n];
-                        var r = reglas[i];
-                        var etiqueta = tipo === 0 ? 'Regla general ' + (n + 1) : 'Regla ' + nombre + ' ' + (n + 1);
-                        html += '<div class="fila-editor">';
-                        html += '<div class="d-flex justify-content-between mb-2"><span class="etiqueta-seccion">' + escapar(etiqueta) + '</span>';
-                        html += '<button type="button" class="btn btn-sm btn-link text-danger p-0" data-quitar-regla="' + i + '"><i class="bi bi-trash"></i></button></div>';
-                        html += '<div class="row g-2">';
-                        html += '<div class="col-6 col-md-3"><label class="form-label">Comida</label><select class="form-select" data-regla="' + i + '" data-campo="tipoComida">' + opciones(ndDatos.tiposComida, r.tipoComida, 'Todas') + '</select></div>';
-                        html += '<div class="col-6 col-md-3"><label class="form-label">Grupo</label><select class="form-select" data-regla="' + i + '" data-campo="grupo">' + opciones(ndDatos.grupos, r.grupo) + '</select></div>';
-                        html += '<div class="col-4 col-md-2"><label class="form-label">Objetivo %</label><input type="number" class="form-control" min="0" max="100" step="1" data-regla="' + i + '" data-campo="porcentajeObjetivo" value="' + (r.porcentajeObjetivo || 0) + '" /></div>';
-                        html += '<div class="col-4 col-md-2"><label class="form-label">Tolerancia %</label><input type="number" class="form-control" min="0" max="100" step="1" data-regla="' + i + '" data-campo="toleranciaPorcentual" value="' + (r.toleranciaPorcentual || 0) + '" /></div>';
-                        html += '<div class="col-4 col-md-2"><label class="form-label">Medición</label><select class="form-select" data-regla="' + i + '" data-campo="modo">' + opciones(ndDatos.modos, r.modo) + '</select></div>';
-                        html += '</div></div>';
+                    for (var m = 0; m < indices.length; m++) {
+                        resumen.push(nombreGrupoAlimentario(reglas[indices[m]].grupo) + ' ' + (reglas[indices[m]].porcentajeObjetivo || 0) + ' %');
+                    }
+
+                    html += '<div class="grupo-reglas' + (abierto ? ' abierto' : '') + '">';
+                    html += '<button type="button" class="grupo-reglas-cabecera" data-alternar-grupo="' + tipo + '" aria-expanded="' + abierto + '">';
+                    html += '<i class="bi bi-chevron-right"></i>';
+                    html += '<strong>' + escapar(nombre) + '</strong>';
+                    html += '<span class="badge rounded-pill text-bg-secondary">' + indices.length + (indices.length === 1 ? ' regla' : ' reglas') + '</span>';
+                    html += '<span class="grupo-reglas-resumen texto-suave flex-grow-1">' + escapar(resumen.join(' · ')) + '</span>';
+                    html += '</button>';
+
+                    if (abierto) {
+                        html += '<div class="grupo-reglas-cuerpo"><div class="table-responsive"><table class="table table-sm tabla-reglas">';
+                        html += '<thead><tr><th>Regla</th><th>Comida</th><th>Grupo</th><th>Objetivo %</th><th>Tolerancia %</th><th>Medición</th><th></th></tr></thead><tbody>';
+
+                        for (var n = 0; n < indices.length; n++) {
+                            var i = indices[n];
+                            var r = reglas[i];
+                            var etiqueta = tipo === 0 ? 'General ' + (n + 1) : nombre + ' ' + (n + 1);
+                            html += '<tr>';
+                            html += '<td class="etiqueta-seccion text-nowrap">' + escapar(etiqueta) + '</td>';
+                            html += '<td><select class="form-select form-select-sm" aria-label="Comida" data-regla="' + i + '" data-campo="tipoComida">' + opciones(ndDatos.tiposComida, r.tipoComida, 'Todas') + '</select></td>';
+                            html += '<td><select class="form-select form-select-sm" aria-label="Grupo" data-regla="' + i + '" data-campo="grupo">' + opciones(ndDatos.grupos, r.grupo) + '</select></td>';
+                            html += '<td class="col-numero"><input type="number" class="form-control form-control-sm" aria-label="Objetivo %" min="0" max="100" step="1" data-regla="' + i + '" data-campo="porcentajeObjetivo" value="' + (r.porcentajeObjetivo || 0) + '" /></td>';
+                            html += '<td class="col-numero"><input type="number" class="form-control form-control-sm" aria-label="Tolerancia %" min="0" max="100" step="1" data-regla="' + i + '" data-campo="toleranciaPorcentual" value="' + (r.toleranciaPorcentual || 0) + '" /></td>';
+                            html += '<td><select class="form-select form-select-sm" aria-label="Medición" data-regla="' + i + '" data-campo="modo">' + opciones(ndDatos.modos, r.modo) + '</select></td>';
+                            html += '<td class="text-end"><button type="button" class="btn btn-sm btn-link text-danger p-0" title="Quitar regla" data-quitar-regla="' + i + '"><i class="bi bi-trash"></i></button></td>';
+                            html += '</tr>';
+                        }
+
+                        html += '</tbody></table></div>';
+                        html += '<button type="button" class="btn btn-sm btn-link p-0" data-agregar-regla="' + tipo + '"><i class="bi bi-plus-lg me-1"></i>Agregar a ' + escapar(nombre) + '</button>';
+                        html += '</div>';
                     }
 
                     html += '</div>';
@@ -382,13 +427,24 @@
             }
 
             document.getElementById('listaReglas').addEventListener('click', function (e) {
+                var alternar = e.target.closest('[data-alternar-grupo]');
+
+                if (alternar) {
+                    var tipoGrupo = parseInt(alternar.getAttribute('data-alternar-grupo'), 10) || 0;
+                    gruposAbiertos[tipoGrupo] = !gruposAbiertos[tipoGrupo];
+                    renderReglas();
+                    return;
+                }
+
                 var boton = e.target.closest('[data-agregar-regla]');
 
                 if (!boton) {
                     return;
                 }
 
-                reglas.push({ tipoComida: parseInt(boton.getAttribute('data-agregar-regla'), 10) || 0, grupo: 1, porcentajeObjetivo: 50, toleranciaPorcentual: 10, modo: 1 });
+                var tipoNuevo = parseInt(boton.getAttribute('data-agregar-regla'), 10) || 0;
+                reglas.push({ tipoComida: tipoNuevo, grupo: 1, porcentajeObjetivo: 50, toleranciaPorcentual: 10, modo: 1 });
+                gruposAbiertos[tipoNuevo] = true;
                 renderReglas();
             });
 
@@ -434,6 +490,7 @@
                     }
 
                     reglas = reglas.filter(function (r) { return (parseInt(r.tipoComida, 10) || 0) !== destino; }).concat(copias);
+                    gruposAbiertos[destino] = true;
                     renderReglas();
                     mensaje.textContent = 'Se copiaron ' + copias.length + ' regla(s) de ' + nombreTipoComida(origen) + ' a ' + nombreTipoComida(destino) + '. Recordá guardar la dieta.';
                 });
@@ -441,6 +498,7 @@
 
             document.getElementById('btnAgregarRegla').addEventListener('click', function () {
                 reglas.push({ tipoComida: 0, grupo: 1, porcentajeObjetivo: 50, toleranciaPorcentual: 10, modo: 1 });
+                gruposAbiertos[0] = true;
                 renderReglas();
             });
 
@@ -529,6 +587,7 @@
                     actualizarRegla(t);
 
                     if (t.getAttribute('data-campo') === 'tipoComida') {
+                        gruposAbiertos[parseInt(t.value, 10) || 0] = true;
                         renderReglas();
                     }
                 } else if (t.hasAttribute('data-restriccion')) {

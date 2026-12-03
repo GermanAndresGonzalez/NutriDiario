@@ -95,6 +95,16 @@ namespace NutriDiario.Negocio.Servicios
         }
 
         /// <summary>
+        /// Lista el catalogo completo de alimentos del dispositivo (precargados y propios).
+        /// </summary>
+        /// <param name="usuarioId">Dispositivo consultante.</param>
+        /// <returns>Lista de alimentos ordenada por nombre.</returns>
+        public IList<Alimento> ListarAlimentos(Guid usuarioId)
+        {
+            return alimentos.Listar(usuarioId);
+        }
+
+        /// <summary>
         /// Busca alimentos del catalogo para autocompletar el nombre de un item.
         /// </summary>
         /// <param name="usuarioId">Dispositivo consultante.</param>

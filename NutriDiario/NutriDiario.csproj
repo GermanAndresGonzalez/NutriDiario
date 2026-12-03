@@ -70,11 +70,97 @@
     <Content Include="Global.asax" />
     <Content Include="Web.config" />
     <Content Include="connectionStrings.config" />
+    <Content Include="Content\site.css" />
+    <Content Include="Site.Master" />
+    <Content Include="RegistrarComida.aspx" />
+    <Content Include="Dieta.aspx" />
+    <Content Include="PesoEjercicio.aspx" />
+    <Content Include="Estadisticas.aspx" />
+    <Content Include="Diario.aspx" />
+    <Content Include="Catalogo.aspx" />
+    <Content Include="Sugerencias.ashx" />
+    <Content Include="Default.aspx" />
+    <Content Include="Error.aspx" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Estadisticas.aspx.cs">
+      <DependentUpon>Estadisticas.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Estadisticas.aspx.designer.cs">
+      <DependentUpon>Estadisticas.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Diario.aspx.cs">
+      <DependentUpon>Diario.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Diario.aspx.designer.cs">
+      <DependentUpon>Diario.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Catalogo.aspx.cs">
+      <DependentUpon>Catalogo.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Catalogo.aspx.designer.cs">
+      <DependentUpon>Catalogo.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PesoEjercicio.aspx.cs">
+      <DependentUpon>PesoEjercicio.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PesoEjercicio.aspx.designer.cs">
+      <DependentUpon>PesoEjercicio.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Dieta.aspx.cs">
+      <DependentUpon>Dieta.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Dieta.aspx.designer.cs">
+      <DependentUpon>Dieta.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="RegistrarComida.aspx.cs">
+      <DependentUpon>RegistrarComida.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="RegistrarComida.aspx.designer.cs">
+      <DependentUpon>RegistrarComida.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Sugerencias.ashx.cs">
+      <DependentUpon>Sugerencias.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Site.Master.cs">
+      <DependentUpon>Site.Master</DependentUpon>
+    </Compile>
+    <Compile Include="Site.Master.designer.cs">
+      <DependentUpon>Site.Master</DependentUpon>
+    </Compile>
+    <Compile Include="Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Error.aspx.cs">
+      <DependentUpon>Error.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Error.aspx.designer.cs">
+      <DependentUpon>Error.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Infraestructura\ItemComidaJson.cs" />
+    <Compile Include="Infraestructura\Listas.cs" />
+    <Compile Include="Infraestructura\Numeros.cs" />
+    <Compile Include="Infraestructura\Opcion.cs" />
+    <Compile Include="Infraestructura\PaginaBase.cs" />
+    <Compile Include="Infraestructura\Semaforo.cs" />
+    <Compile Include="Infraestructura\Servicios.cs" />
+    <Compile Include="Infraestructura\UsuarioActual.cs" />
+    <Compile Include="Models\ComidaVista.cs" />
+    <Compile Include="Models\DietaJson.cs" />
+    <Compile Include="Models\DietaListaVista.cs" />
+    <Compile Include="Models\DiaVista.cs" />
+    <Compile Include="Models\AlimentoVista.cs" />
+    <Compile Include="Models\DetalleVista.cs" />
+    <Compile Include="Models\EjercicioVista.cs" />
+    <Compile Include="Models\EjercicioListaVista.cs" />
+    <Compile Include="Models\PesoVista.cs" />
+    <Compile Include="Models\ItemVista.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

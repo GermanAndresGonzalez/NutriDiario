@@ -109,6 +109,15 @@
                 <p class="small texto-suave">Porcentaje esperado de cada grupo alimentario en el plato.</p>
                 <div id="listaReglas"></div>
                 <button type="button" class="btn btn-outline-primary btn-sm" id="btnAgregarRegla"><i class="bi bi-plus-lg me-1"></i>Agregar regla</button>
+                <div class="fila-editor mt-3">
+                    <span class="etiqueta-seccion d-block mb-2">Copiar reglas entre comidas</span>
+                    <div class="row g-2 align-items-end">
+                        <div class="col-6 col-md-4"><label class="form-label" for="ddlCopiarDesde">Desde</label><select class="form-select" id="ddlCopiarDesde"></select></div>
+                        <div class="col-6 col-md-4"><label class="form-label" for="ddlCopiarHacia">Hacia</label><select class="form-select" id="ddlCopiarHacia"></select></div>
+                        <div class="col-12 col-md-4"><button type="button" class="btn btn-outline-primary w-100" id="btnCopiarReglas"><i class="bi bi-copy me-1"></i>Copiar reglas</button></div>
+                    </div>
+                    <div class="small texto-suave mt-2" id="msgCopiarReglas"></div>
+                </div>
                 <asp:HiddenField ID="hfReglas" runat="server" Value="[]" />
             </div>
 
@@ -294,6 +303,30 @@
 
             /* -------------------- Reglas -------------------- */
 
+            function nombreTipoComida(valor) {
+                if (!valor) {
+                    return 'Todas las comidas';
+                }
+
+                for (var i = 0; i < ndDatos.tiposComida.length; i++) {
+                    if (String(ndDatos.tiposComida[i].valor) === String(valor)) {
+                        return ndDatos.tiposComida[i].texto;
+                    }
+                }
+
+                return 'Comida';
+            }
+
+            function ordenTiposComida() {
+                var orden = [0];
+
+                for (var i = 0; i < ndDatos.tiposComida.length; i++) {
+                    orden.push(parseInt(ndDatos.tiposComida[i].valor, 10));
+                }
+
+                return orden;
+            }
+
             function renderReglas() {
                 var contenedor = document.getElementById('listaReglas');
 
@@ -303,23 +336,108 @@
                 }
 
                 var html = '';
+                var orden = ordenTiposComida();
 
-                for (var i = 0; i < reglas.length; i++) {
-                    var r = reglas[i];
-                    html += '<div class="fila-editor">';
-                    html += '<div class="d-flex justify-content-between mb-2"><span class="etiqueta-seccion">Regla ' + (i + 1) + '</span>';
-                    html += '<button type="button" class="btn btn-sm btn-link text-danger p-0" data-quitar-regla="' + i + '"><i class="bi bi-trash"></i></button></div>';
-                    html += '<div class="row g-2">';
-                    html += '<div class="col-6 col-md-3"><label class="form-label">Comida</label><select class="form-select" data-regla="' + i + '" data-campo="tipoComida">' + opciones(ndDatos.tiposComida, r.tipoComida, 'Todas') + '</select></div>';
-                    html += '<div class="col-6 col-md-3"><label class="form-label">Grupo</label><select class="form-select" data-regla="' + i + '" data-campo="grupo">' + opciones(ndDatos.grupos, r.grupo) + '</select></div>';
-                    html += '<div class="col-4 col-md-2"><label class="form-label">Objetivo %</label><input type="number" class="form-control" min="0" max="100" step="1" data-regla="' + i + '" data-campo="porcentajeObjetivo" value="' + (r.porcentajeObjetivo || 0) + '" /></div>';
-                    html += '<div class="col-4 col-md-2"><label class="form-label">Tolerancia %</label><input type="number" class="form-control" min="0" max="100" step="1" data-regla="' + i + '" data-campo="toleranciaPorcentual" value="' + (r.toleranciaPorcentual || 0) + '" /></div>';
-                    html += '<div class="col-4 col-md-2"><label class="form-label">Medición</label><select class="form-select" data-regla="' + i + '" data-campo="modo">' + opciones(ndDatos.modos, r.modo) + '</select></div>';
-                    html += '</div></div>';
+                // Las reglas se muestran agrupadas por tipo de comida; "i" sigue siendo
+                // la posicion en el arreglo original para que la edicion funcione igual.
+                for (var g = 0; g < orden.length; g++) {
+                    var tipo = orden[g];
+                    var indices = [];
+
+                    for (var k = 0; k < reglas.length; k++) {
+                        if ((parseInt(reglas[k].tipoComida, 10) || 0) === tipo) {
+                            indices.push(k);
+                        }
+                    }
+
+                    if (!indices.length) {
+                        continue;
+                    }
+
+                    var nombre = nombreTipoComida(tipo);
+                    html += '<div class="mb-3">';
+                    html += '<div class="d-flex justify-content-between align-items-center mb-2"><h3 class="h6 mb-0">' + escapar(nombre) + ' <span class="texto-suave small">(' + indices.length + ')</span></h3>';
+                    html += '<button type="button" class="btn btn-sm btn-link p-0" data-agregar-regla="' + tipo + '"><i class="bi bi-plus-lg me-1"></i>Agregar a ' + escapar(nombre) + '</button></div>';
+
+                    for (var n = 0; n < indices.length; n++) {
+                        var i = indices[n];
+                        var r = reglas[i];
+                        var etiqueta = tipo === 0 ? 'Regla general ' + (n + 1) : 'Regla ' + nombre + ' ' + (n + 1);
+                        html += '<div class="fila-editor">';
+                        html += '<div class="d-flex justify-content-between mb-2"><span class="etiqueta-seccion">' + escapar(etiqueta) + '</span>';
+                        html += '<button type="button" class="btn btn-sm btn-link text-danger p-0" data-quitar-regla="' + i + '"><i class="bi bi-trash"></i></button></div>';
+                        html += '<div class="row g-2">';
+                        html += '<div class="col-6 col-md-3"><label class="form-label">Comida</label><select class="form-select" data-regla="' + i + '" data-campo="tipoComida">' + opciones(ndDatos.tiposComida, r.tipoComida, 'Todas') + '</select></div>';
+                        html += '<div class="col-6 col-md-3"><label class="form-label">Grupo</label><select class="form-select" data-regla="' + i + '" data-campo="grupo">' + opciones(ndDatos.grupos, r.grupo) + '</select></div>';
+                        html += '<div class="col-4 col-md-2"><label class="form-label">Objetivo %</label><input type="number" class="form-control" min="0" max="100" step="1" data-regla="' + i + '" data-campo="porcentajeObjetivo" value="' + (r.porcentajeObjetivo || 0) + '" /></div>';
+                        html += '<div class="col-4 col-md-2"><label class="form-label">Tolerancia %</label><input type="number" class="form-control" min="0" max="100" step="1" data-regla="' + i + '" data-campo="toleranciaPorcentual" value="' + (r.toleranciaPorcentual || 0) + '" /></div>';
+                        html += '<div class="col-4 col-md-2"><label class="form-label">Medición</label><select class="form-select" data-regla="' + i + '" data-campo="modo">' + opciones(ndDatos.modos, r.modo) + '</select></div>';
+                        html += '</div></div>';
+                    }
+
+                    html += '</div>';
                 }
 
                 contenedor.innerHTML = html;
             }
+
+            document.getElementById('listaReglas').addEventListener('click', function (e) {
+                var boton = e.target.closest('[data-agregar-regla]');
+
+                if (!boton) {
+                    return;
+                }
+
+                reglas.push({ tipoComida: parseInt(boton.getAttribute('data-agregar-regla'), 10) || 0, grupo: 1, porcentajeObjetivo: 50, toleranciaPorcentual: 10, modo: 1 });
+                renderReglas();
+            });
+
+            // Copiar reglas de una comida a otra: reemplaza las reglas del destino
+            // (previa confirmacion) por copias de las del origen.
+            (function () {
+                var desde = document.getElementById('ddlCopiarDesde');
+                var hacia = document.getElementById('ddlCopiarHacia');
+                var mensaje = document.getElementById('msgCopiarReglas');
+
+                desde.innerHTML = opciones(ndDatos.tiposComida, 2, 'Todas las comidas');
+                hacia.innerHTML = opciones(ndDatos.tiposComida, 4);
+
+                document.getElementById('btnCopiarReglas').addEventListener('click', function () {
+                    var origen = parseInt(desde.value, 10) || 0;
+                    var destino = parseInt(hacia.value, 10) || 0;
+
+                    if (origen === destino) {
+                        mensaje.textContent = 'Elegí comidas distintas para copiar.';
+                        return;
+                    }
+
+                    var copias = [];
+                    var existentes = 0;
+
+                    for (var i = 0; i < reglas.length; i++) {
+                        var tipo = parseInt(reglas[i].tipoComida, 10) || 0;
+
+                        if (tipo === origen) {
+                            copias.push({ tipoComida: destino, grupo: reglas[i].grupo, porcentajeObjetivo: reglas[i].porcentajeObjetivo, toleranciaPorcentual: reglas[i].toleranciaPorcentual, modo: reglas[i].modo });
+                        } else if (tipo === destino) {
+                            existentes++;
+                        }
+                    }
+
+                    if (!copias.length) {
+                        mensaje.textContent = nombreTipoComida(origen) + ' no tiene reglas para copiar.';
+                        return;
+                    }
+
+                    if (existentes > 0 && !confirm(nombreTipoComida(destino) + ' ya tiene ' + existentes + ' regla(s). ¿Reemplazarlas por las de ' + nombreTipoComida(origen) + '?')) {
+                        return;
+                    }
+
+                    reglas = reglas.filter(function (r) { return (parseInt(r.tipoComida, 10) || 0) !== destino; }).concat(copias);
+                    renderReglas();
+                    mensaje.textContent = 'Se copiaron ' + copias.length + ' regla(s) de ' + nombreTipoComida(origen) + ' a ' + nombreTipoComida(destino) + '. Recordá guardar la dieta.';
+                });
+            })();
 
             document.getElementById('btnAgregarRegla').addEventListener('click', function () {
                 reglas.push({ tipoComida: 0, grupo: 1, porcentajeObjetivo: 50, toleranciaPorcentual: 10, modo: 1 });
@@ -409,6 +527,10 @@
                     }
                 } else if (t.hasAttribute('data-regla')) {
                     actualizarRegla(t);
+
+                    if (t.getAttribute('data-campo') === 'tipoComida') {
+                        renderReglas();
+                    }
                 } else if (t.hasAttribute('data-restriccion')) {
                     actualizarRestriccion(t);
 
